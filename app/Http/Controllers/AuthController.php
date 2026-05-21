@@ -27,6 +27,7 @@ class AuthController extends Controller
             'name' => $data['name'],
             'nik' => $data['nik'],
             'phone' => $data['phone'] ?? null,
+            'email' => $data['nik'] . '@sira.id',
             'password' => Hash::make($data['password']),
             'role' => 'user', // default role
         ]);
