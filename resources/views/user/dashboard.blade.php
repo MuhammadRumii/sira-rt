@@ -278,7 +278,3 @@
 </div>
 
 @endsection
-
-
-
-@endsection
