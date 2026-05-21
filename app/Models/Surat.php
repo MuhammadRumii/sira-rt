@@ -15,8 +15,22 @@ class Surat extends Model
         'keperluan',
         'status',
         'nomor_surat',
-        'file_pdf'
+        'file_pdf',
+        'lampiran',
+        'catatan_rt'
     ];
+
+    /**
+     * Decode keperluan JSON to array if valid JSON, otherwise return fallback array.
+     */
+    public function getKeperluanDetailAttribute()
+    {
+        $decoded = json_decode($this->keperluan, true);
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+            return $decoded;
+        }
+        return ['Keperluan' => $this->keperluan];
+    }
 
     // Relasi ke user
     public function user()

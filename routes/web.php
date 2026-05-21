@@ -67,9 +67,16 @@ Route::middleware(['auth', 'rt'])
     Route::get('/dashboard', [RTController::class, 'dashboard'])
         ->name('dashboard');
 
+    // DAFTAR WARGA
+    Route::get('/warga', [RTController::class, 'warga'])
+        ->name('warga');
+
     // PROSES SURAT
     Route::get('/surat', [RTController::class, 'index'])
         ->name('surat');
+
+    Route::get('/surat/ekspor', [RTController::class, 'exportLaporan'])
+        ->name('surat.ekspor');
 
     Route::patch('/surat/{id}/status', [RTController::class, 'updateStatus'])
         ->name('surat.status');
@@ -77,6 +84,8 @@ Route::middleware(['auth', 'rt'])
     // INFORMASI RT
     Route::get('/informasi', [RTController::class, 'informasi'])->name('informasi');
     Route::post('/informasi', [RTController::class, 'storeInformasi'])->name('informasi.store');
+    Route::put('/informasi/{id}', [RTController::class, 'updateInformasi'])->name('informasi.update');
+    Route::delete('/informasi/{id}', [RTController::class, 'destroyInformasi'])->name('informasi.destroy');
 
 });
 

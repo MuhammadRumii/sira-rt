@@ -63,20 +63,86 @@ class SuratController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'jenis_surat' => 'required',
-            'keperluan'   => 'required|string|max:255',
+            'jenis_surat' => 'required|string',
+            'lampiran'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
+
+        $jenis = $request->jenis_surat;
+        $keperluanData = [];
+
+        if ($jenis === 'Usaha') {
+            $request->validate([
+                'nama_usaha'   => 'required|string|max:255',
+                'jenis_usaha'  => 'required|string|max:255',
+                'alamat_usaha' => 'required|string',
+                'omset'        => 'required|numeric',
+            ]);
+            $keperluanData = [
+                'Nama Usaha'   => $request->nama_usaha,
+                'Jenis Usaha'  => $request->jenis_usaha,
+                'Alamat Usaha' => $request->alamat_usaha,
+                'Omset Bulanan'=> 'Rp ' . number_format($request->omset, 0, ',', '.'),
+            ];
+        } elseif ($jenis === 'Domisili') {
+            $request->validate([
+                'alamat_asal'     => 'required|string',
+                'alamat_domisili' => 'required|string',
+                'tujuan_domisili' => 'required|string|max:255',
+                'lama_tinggal'    => 'required|string',
+            ]);
+            $keperluanData = [
+                'Alamat Asal'     => $request->alamat_asal,
+                'Alamat Domisili' => $request->alamat_domisili,
+                'Tujuan Domisili' => $request->tujuan_domisili,
+                'Lama Tinggal'    => $request->lama_tinggal,
+            ];
+        } elseif ($jenis === 'KTP') {
+            $request->validate([
+                'nik_pemohon'      => 'required|string|size:16',
+                'alasan_ktp'       => 'required|string',
+                'alamat_pemohon'   => 'required|string',
+            ]);
+            $keperluanData = [
+                'NIK Pemohon'      => $request->nik_pemohon,
+                'Alasan Pengajuan' => $request->alasan_ktp,
+                'Alamat Pemohon'   => $request->alamat_pemohon,
+            ];
+        } elseif ($jenis === 'KK') {
+            $request->validate([
+                'kepala_keluarga' => 'required|string|max:255',
+                'no_kk_lama'      => 'required|string|size:16',
+                'alasan_kk'       => 'required|string',
+            ]);
+            $keperluanData = [
+                'Nama Kepala Keluarga' => $request->kepala_keluarga,
+                'No KK Lama'           => $request->no_kk_lama,
+                'Alasan Pengajuan'     => $request->alasan_kk,
+            ];
+        } else {
+            $request->validate([
+                'keperluan' => 'required|string|max:255',
+            ]);
+            $keperluanData = [
+                'Keperluan' => $request->keperluan
+            ];
+        }
+
+        $lampiranPath = null;
+        if ($request->hasFile('lampiran')) {
+            $lampiranPath = $request->file('lampiran')->store('lampiran', 'public');
+        }
 
         Surat::create([
             'user_id'     => auth()->id(),
-            'jenis_surat' => $request->jenis_surat,
-            'keperluan'   => $request->keperluan,
+            'jenis_surat' => $jenis,
+            'keperluan'   => json_encode($keperluanData),
             'status'      => 'pending',
+            'lampiran'    => $lampiranPath,
         ]);
 
         return redirect()
             ->route('user.dashboard')
-            ->with('success', 'Pengajuan dikirim!');
+            ->with('success', 'Pengajuan surat profesional Anda berhasil dikirim!');
     }
 
     // =====================
@@ -88,25 +154,92 @@ class SuratController extends Controller
             ->where('user_id', auth()->id())
             ->firstOrFail();
 
-        // tidak boleh edit jika sudah selesai
         if ($surat->status === 'selesai') {
             abort(403, 'Surat sudah selesai dan tidak dapat diubah');
         }
 
         $request->validate([
-            'jenis_surat' => 'required',
-            'keperluan'   => 'required|string|max:255',
+            'jenis_surat' => 'required|string',
+            'lampiran'    => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
 
+        $jenis = $request->jenis_surat;
+        $keperluanData = [];
+
+        if ($jenis === 'Usaha') {
+            $request->validate([
+                'nama_usaha'   => 'required|string|max:255',
+                'jenis_usaha'  => 'required|string|max:255',
+                'alamat_usaha' => 'required|string',
+                'omset'        => 'required|numeric',
+            ]);
+            $keperluanData = [
+                'Nama Usaha'   => $request->nama_usaha,
+                'Jenis Usaha'  => $request->jenis_usaha,
+                'Alamat Usaha' => $request->alamat_usaha,
+                'Omset Bulanan'=> 'Rp ' . number_format($request->omset, 0, ',', '.'),
+            ];
+        } elseif ($jenis === 'Domisili') {
+            $request->validate([
+                'alamat_asal'     => 'required|string',
+                'alamat_domisili' => 'required|string',
+                'tujuan_domisili' => 'required|string|max:255',
+                'lama_tinggal'    => 'required|string',
+            ]);
+            $keperluanData = [
+                'Alamat Asal'     => $request->alamat_asal,
+                'Alamat Domisili' => $request->alamat_domisili,
+                'Tujuan Domisili' => $request->tujuan_domisili,
+                'Lama Tinggal'    => $request->lama_tinggal,
+            ];
+        } elseif ($jenis === 'KTP') {
+            $request->validate([
+                'nik_pemohon'      => 'required|string|size:16',
+                'alasan_ktp'       => 'required|string',
+                'alamat_pemohon'   => 'required|string',
+            ]);
+            $keperluanData = [
+                'NIK Pemohon'      => $request->nik_pemohon,
+                'Alasan Pengajuan' => $request->alasan_ktp,
+                'Alamat Pemohon'   => $request->alamat_pemohon,
+            ];
+        } elseif ($jenis === 'KK') {
+            $request->validate([
+                'kepala_keluarga' => 'required|string|max:255',
+                'no_kk_lama'      => 'required|string|size:16',
+                'alasan_kk'       => 'required|string',
+            ]);
+            $keperluanData = [
+                'Nama Kepala Keluarga' => $request->kepala_keluarga,
+                'No KK Lama'           => $request->no_kk_lama,
+                'Alasan Pengajuan'     => $request->alasan_kk,
+            ];
+        } else {
+            $request->validate([
+                'keperluan' => 'required|string|max:255',
+            ]);
+            $keperluanData = [
+                'Keperluan' => $request->keperluan
+            ];
+        }
+
+        if ($request->hasFile('lampiran')) {
+            if ($surat->lampiran) {
+                Storage::disk('public')->delete($surat->lampiran);
+            }
+            $surat->lampiran = $request->file('lampiran')->store('lampiran', 'public');
+        }
+
         $surat->update([
-            'jenis_surat' => $request->jenis_surat,
-            'keperluan'   => $request->keperluan,
-            'status'      => 'pending', // reset status
+            'jenis_surat' => $jenis,
+            'keperluan'   => json_encode($keperluanData),
+            'status'      => 'pending',
+            'lampiran'    => $surat->lampiran,
         ]);
 
         return redirect()
             ->route('pengajuan.index')
-            ->with('success', 'Pengajuan berhasil diperbarui');
+            ->with('success', 'Pengajuan surat berhasil diperbarui!');
     }
 
 

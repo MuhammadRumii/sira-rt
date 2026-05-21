@@ -1,56 +1,261 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card p-4 shadow-sm">
-                <div class="text-center mb-4">
-                    <img src="{{ asset('images/logo.png') }}" alt="Logo" style="height:80px; width:auto;">
-                    <h5 class="mt-2" style="color: #04387d;">Form Pengajuan Surat</h5>
-                </div>
+@section('title', 'Ajukan Surat Baru - SIRA')
 
-                @if($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="card-modern p-4">
+            
+            {{-- Header --}}
+            <div class="d-flex align-items-center gap-3 border-bottom pb-4 mb-4">
+                <div style="width: 50px; height: 50px; border-radius: 12px; background: var(--primary-glow); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                    <i class="bi bi-file-earmark-plus-fill fs-3"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0 text-dark-mode">Formulir Pengajuan Surat</h4>
+                    <p class="mb-0 text-muted small">Pilih jenis surat untuk memuat formulir administrasi terstruktur secara otomatis.</p>
+                </div>
+            </div>
+
+            @if($errors->any())
+            <div class="alert alert-danger border-0 rounded-3 mb-4 shadow-sm d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill fs-4 text-danger"></i>
+                <div class="small">
+                    <ul class="mb-0 ps-3">
                         @foreach($errors->all() as $err)
                         <li>{{ $err }}</li>
                         @endforeach
                     </ul>
                 </div>
-                @endif
+            </div>
+            @endif
 
-                <form action="{{ route('surat.store') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
+            <form action="{{ route('surat.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+
+                {{-- JENIS SURAT --}}
+                <div class="mb-4">
+                    <label class="form-label" for="jenis_surat">Jenis Surat Keterangan</label>
+                    <select name="jenis_surat" id="jenis_surat" class="form-select" required>
+                        <option value="">-- Pilih Jenis Surat --</option>
+                        <option value="KTP" {{ old('jenis_surat') == 'KTP' ? 'selected' : '' }}>KTP (Keterangan Pembuatan/Perpanjangan)</option>
+                        <option value="KK" {{ old('jenis_surat') == 'KK' ? 'selected' : '' }}>KK (Keterangan Pengurusan Kartu Keluarga)</option>
+                        <option value="Domisili" {{ old('jenis_surat') == 'Domisili' ? 'selected' : '' }}>Surat Keterangan Domisili Warga</option>
+                        <option value="Usaha" {{ old('jenis_surat') == 'Usaha' ? 'selected' : '' }}>SKU (Surat Keterangan Usaha)</option>
+                        <option value="Lainnya" {{ old('jenis_surat') == 'Lainnya' ? 'selected' : '' }}>Keperluan Lainnya</option>
+                    </select>
+                </div>
+
+                {{-- ==========================================
+                      FORM SPESIFIK KTP
+                ========================================== --}}
+                <div id="form-ktp" class="dynamic-form-section d-none mb-4 p-3 border rounded-3 bg-light-mode dynamic-form-card">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-card-image me-2"></i>Parameter Dokumen KTP</h6>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">NIK Pemohon</label>
+                        <input type="text" name="nik_pemohon" class="form-control" placeholder="16 digit NIK sesuai KTP" max-length="16" value="{{ old('nik_pemohon') }}">
+                    </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Jenis Surat</label>
-                        <select name="jenis_surat" class="form-control" required>
-                            <option value="">-- Pilih Jenis Surat --</option>
-                            <option value="KK">KK</option>
-                            <option value="KTP">KTP</option>
-                            <option value="Domisili">Domisili</option>
-                            <option value="Usaha">Usaha</option>
+                        <label class="form-label">Alasan Pengajuan</label>
+                        <select name="alasan_ktp" class="form-select">
+                            <option value="">-- Pilih Alasan --</option>
+                            <option value="Baru / Pembuatan Awal" {{ old('alasan_ktp') == 'Baru / Pembuatan Awal' ? 'selected' : '' }}>Baru / Pembuatan Awal</option>
+                            <option value="Perpanjangan KTP" {{ old('alasan_ktp') == 'Perpanjangan KTP' ? 'selected' : '' }}>Perpanjangan KTP</option>
+                            <option value="KTP Hilang / Rusak" {{ old('alasan_ktp') == 'KTP Hilang / Rusak' ? 'selected' : '' }}>KTP Hilang / Rusak</option>
+                            <option value="Perubahan Elemen Data" {{ old('alasan_ktp') == 'Perubahan Elemen Data' ? 'selected' : '' }}>Perubahan Elemen Data</option>
                         </select>
                     </div>
 
+                    <div>
+                        <label class="form-label">Alamat Lengkap Pemohon</label>
+                        <textarea name="alamat_pemohon" class="form-control" rows="2" placeholder="Tuliskan alamat lengkap tempat tinggal pemohon">{{ old('alamat_pemohon') }}</textarea>
+                    </div>
+                </div>
+
+                {{-- ==========================================
+                      FORM SPESIFIK KK
+                ========================================== --}}
+                <div id="form-kk" class="dynamic-form-section d-none mb-4 p-3 border rounded-3 bg-light-mode dynamic-form-card">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-people-fill me-2"></i>Parameter Dokumen KK</h6>
+                    
                     <div class="mb-3">
-                        <label class="form-label">Keperluan</label>
-                        <textarea name="keperluan" class="form-control" rows="3" placeholder="Tuliskan keperluan surat" required>{{ old('keperluan') }}</textarea>
+                        <label class="form-label">Nama Kepala Keluarga</label>
+                        <input type="text" name="kepala_keluarga" class="form-control" placeholder="Nama Kepala Keluarga sesuai KK" value="{{ old('kepala_keluarga') }}">
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Lampiran (opsional)</label>
-                        <input type="file" name="lampiran" class="form-control">
+                        <label class="form-label">Nomor KK Lama / Saat Ini</label>
+                        <input type="text" name="no_kk_lama" class="form-control" placeholder="16 digit Nomor Kartu Keluarga" max-length="16" value="{{ old('no_kk_lama') }}">
                     </div>
 
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-primary-custom">Ajukan Surat</button>
+                    <div>
+                        <label class="form-label">Alasan Pengurusan</label>
+                        <select name="alasan_kk" class="form-select">
+                            <option value="">-- Pilih Alasan --</option>
+                            <option value="Penambahan Anggota Keluarga (Kelahiran/Pindahan)" {{ old('alasan_kk') == 'Penambahan Anggota Keluarga (Kelahiran/Pindahan)' ? 'selected' : '' }}>Penambahan Anggota Keluarga (Kelahiran/Pindahan)</option>
+                            <option value="Pengurangan Anggota Keluarga (Kematian/Pindah Keluar)" {{ old('alasan_kk') == 'Pengurangan Anggota Keluarga (Kematian/Pindah Keluar)' ? 'selected' : '' }}>Pengurangan Anggota Keluarga (Kematian/Pindah Keluar)</option>
+                            <option value="Kartu Keluarga Hilang / Rusak" {{ old('alasan_kk') == 'Kartu Keluarga Hilang / Rusak' ? 'selected' : '' }}>Kartu Keluarga Hilang / Rusak</option>
+                            <option value="Pecah Kartu Keluarga Baru" {{ old('alasan_kk') == 'Pecah Kartu Keluarga Baru' ? 'selected' : '' }}>Pecah Kartu Keluarga Baru</option>
+                        </select>
                     </div>
-                </form>
+                </div>
 
-            </div>
+                {{-- ==========================================
+                      FORM SPESIFIK DOMISILI
+                ========================================== --}}
+                <div id="form-domisili" class="dynamic-form-section d-none mb-4 p-3 border rounded-3 bg-light-mode dynamic-form-card">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-house-door-fill me-2"></i>Parameter Surat Domisili</h6>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Asal (Sesuai KTP/Daerah Asal)</label>
+                        <textarea name="alamat_asal" class="form-control" rows="2" placeholder="Tuliskan alamat asal pemohon">{{ old('alamat_asal') }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Domisili Baru (Tempat Tinggal Sekarang)</label>
+                        <textarea name="alamat_domisili" class="form-control" rows="2" placeholder="Tuliskan alamat domisili di lingkungan RT 26">{{ old('alamat_domisili') }}</textarea>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tujuan Pembuatan Domisili</label>
+                            <input type="text" name="tujuan_domisili" class="form-control" placeholder="Misal: Kerja, Sekolah, Bank" value="{{ old('tujuan_domisili') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Lama Tinggal di RT 26</label>
+                            <input type="text" name="lama_tinggal" class="form-control" placeholder="Misal: 6 Bulan, 2 Tahun" value="{{ old('lama_tinggal') }}">
+                        </div>
+                    </div>
+                </div>
+
+                {{-- ==========================================
+                      FORM SPESIFIK SKU (USAHA)
+                ========================================== --}}
+                <div id="form-usaha" class="dynamic-form-section d-none mb-4 p-3 border rounded-3 bg-light-mode dynamic-form-card">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-shop-window me-2"></i>Parameter Surat Keterangan Usaha (SKU)</h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nama Usaha / Toko</label>
+                            <input type="text" name="nama_usaha" class="form-control" placeholder="Tuliskan nama usaha resmi" value="{{ old('nama_usaha') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sektor / Jenis Usaha</label>
+                            <input type="text" name="jenis_usaha" class="form-control" placeholder="Misal: Kuliner, Jasa Jahit, Kelontong" value="{{ old('jenis_usaha') }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Lengkap Tempat Usaha</label>
+                        <textarea name="alamat_usaha" class="form-control" rows="2" placeholder="Tuliskan lokasi tempat usaha Anda berdiri">{{ old('alamat_usaha') }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Rata-rata Omset Bulanan (Rp)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-bold">Rp</span>
+                            <input type="number" name="omset" class="form-control" placeholder="Contoh: 5000000 (Hanya Angka)" value="{{ old('omset') }}">
+                        </div>
+                    </div>
+                </div>
+
+                {{-- ==========================================
+                      FORM LAINNYA / FALLBACK
+                ========================================== --}}
+                <div id="form-lainnya" class="dynamic-form-section d-none mb-4">
+                    <div class="mb-3">
+                        <label class="form-label" for="keperluan">Tulis Deskripsi Keperluan</label>
+                        <textarea name="keperluan" id="keperluan" class="form-control" rows="4" placeholder="Tuliskan keperluan surat secara detail disini...">{{ old('keperluan') }}</textarea>
+                    </div>
+                </div>
+
+                {{-- ==========================================
+                      REAL PHYSICAL ATTACHMENTS
+                ========================================== --}}
+                <div class="mb-4">
+                    <label class="form-label d-flex align-items-center gap-1">
+                        <span>Unggah Lampiran Berkas</span>
+                        <small class="text-muted fw-normal">(Opsional, Maksimal 2MB)</small>
+                    </label>
+                    <div class="p-3 border rounded-3 bg-light-mode d-flex align-items-center gap-3" style="border-style: dashed !important; border-color: var(--border-light) !important;">
+                        <div style="font-size: 28px; color: var(--text-light-muted);"><i class="bi bi-cloud-arrow-up"></i></div>
+                        <div style="flex-grow: 1;">
+                            <input type="file" name="lampiran" id="lampiran" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                            <small class="text-muted d-block mt-1" style="font-size: 11px;">Format berkas yang didukung: PDF, JPG, JPEG, PNG (Maks 2MB). Berkas ini digunakan RT untuk verifikasi data warga.</small>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- BUTTONS --}}
+                <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+                    <a href="{{ route('user.dashboard') }}" class="text-decoration-none text-muted fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i> Batal & Kembali
+                    </a>
+                    <button type="submit" class="btn btn-main px-4">
+                        <i class="bi bi-send-fill me-1"></i> Kirim Pengajuan Resmi
+                    </button>
+                </div>
+
+            </form>
+
         </div>
+
     </div>
 </div>
+
+{{-- Dynamic Field Toggling Mechanism --}}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const selectElement = document.getElementById('jenis_surat');
+        const sections = {
+            'KTP': document.getElementById('form-ktp'),
+            'KK': document.getElementById('form-kk'),
+            'Domisili': document.getElementById('form-domisili'),
+            'Usaha': document.getElementById('form-usaha'),
+            'Lainnya': document.getElementById('form-lainnya')
+        };
+
+        function toggleSections(selectedValue) {
+            // Hide all sections and remove 'required' attributes from inputs inside them
+            Object.keys(sections).forEach(key => {
+                const sec = sections[key];
+                if (sec) {
+                    sec.classList.add('d-none');
+                    // Remove required from inner inputs
+                    const inputs = sec.querySelectorAll('input, select, textarea');
+                    inputs.forEach(input => {
+                        input.removeAttribute('required');
+                    });
+                }
+            });
+
+            // Show selected section and add 'required' to its input fields
+            const activeSection = sections[selectedValue];
+            if (activeSection) {
+                activeSection.classList.remove('d-none');
+                
+                // Add required to relevant fields
+                const inputs = activeSection.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => {
+                    // Make only appropriate inputs required:
+                    input.setAttribute('required', 'required');
+                });
+            }
+        }
+
+        // Trigger on change
+        selectElement.addEventListener('change', (e) => {
+            toggleSections(e.target.value);
+        });
+
+        // Trigger on load for old inputs
+        if (selectElement.value) {
+            toggleSections(selectElement.value);
+        }
+    });
+</script>
 @endsection

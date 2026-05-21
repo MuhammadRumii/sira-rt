@@ -27,4 +27,10 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    // Relasi ke Surat (Satu user punya banyak pengajuan)
+    public function surats()
+    {
+        return $this->hasMany(Surat::class);
+    }
 }
